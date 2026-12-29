@@ -1,0 +1,10 @@
+RELEASE LIST, every Friday (Lea or Tom, by hand)
+1. git pull on main
+2. git status: is everything in Git?
+3. run ALL the tests
+4. change the version in pom.xml
+5. build the jar
+6. copy the jar on the server
+7. stop the old version, start the new one
+8. open the page /orders and look
+9. write to the team: "it is done"
