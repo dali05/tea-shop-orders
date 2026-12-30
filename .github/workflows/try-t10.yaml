@@ -1,0 +1,63 @@
+name: try-t10-postgres
+# A test of the course (invented tea shop). The password is invented and lives only in this job.
+on:
+  push:
+    branches: ['try/t10-postgres']
+
+permissions:
+  contents: read
+
+jobs:
+  without-ports:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: shop
+          POSTGRES_USER: shop
+          POSTGRES_PASSWORD: invented-for-the-test
+        options: >-
+          --health-cmd "pg_isready -U shop -d shop"
+          --health-interval 5s --health-timeout 3s --health-retries 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Where is the database?
+        run: |
+          docker ps --format '{{.Names}}  {{.Image}}  {{.Ports}}  {{.Status}}'
+          pg_isready -h localhost -p 5432 || echo "exit code $?"
+          pg_isready -h postgres -p 5432 || echo "exit code $?"
+      - run: ./mvnw -B -ntp test -Dtest=DatabaseTest
+
+  with-ports:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: shop
+          POSTGRES_USER: shop
+          POSTGRES_PASSWORD: invented-for-the-test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U shop -d shop"
+          --health-interval 5s --health-timeout 3s --health-retries 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Where is the database?
+        run: |
+          docker ps --format '{{.Names}}  {{.Image}}  {{.Ports}}  {{.Status}}'
+          pg_isready -h localhost -p 5432 || echo "exit code $?"
+          pg_isready -h postgres -p 5432 || echo "exit code $?"
+      - run: ./mvnw -B -ntp test -Dtest=DatabaseTest
