@@ -1,0 +1,77 @@
+name: try-t4-ghcr
+# A test of the course (invented tea shop). It can be deleted.
+on:
+  push:
+    branches: ['try/t4-ghcr']
+
+permissions:
+  contents: read
+
+jobs:
+  capital-letters:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          printf 'FROM scratch\nCOPY hello.txt /\n' > Dockerfile
+          echo "invented tea shop" > hello.txt
+          OWNER="Marie-D"
+          echo "--- the account name as it is: $OWNER"
+          docker build -t "ghcr.io/$OWNER/tea-shop-orders:test" . || echo "exit code $?"
+          echo "--- in small letters: ${OWNER,,}"
+          docker build -q -t "ghcr.io/${OWNER,,}/tea-shop-orders:test" . && echo "built"
+
+  without-permission:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      IMAGE: ghcr.io/${{ github.repository_owner }}/try-t4-nolabel:1
+    steps:
+      - run: |
+          printf 'FROM scratch\nCOPY hello.txt /\n' > Dockerfile
+          echo "invented tea shop" > hello.txt
+          echo "${{ github.token }}" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker build -q -t "${IMAGE,,}" .
+          docker push "${IMAGE,,}"
+
+  with-permission:
+    needs: without-permission
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      packages: write
+    env:
+      OWNER: ${{ github.repository_owner }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - run: |
+          printf 'FROM scratch\nCOPY hello.txt /\n' > Dockerfile
+          echo "invented tea shop" > hello.txt
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker build -q -t "ghcr.io/${OWNER,,}/try-t4-nolabel:1" .
+          docker push "ghcr.io/${OWNER,,}/try-t4-nolabel:1"
+          docker build -q --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" -t "ghcr.io/${OWNER,,}/try-t4-label:1" .
+          docker push "ghcr.io/${OWNER,,}/try-t4-label:1"
+      - name: What GitHub says about the two new packages
+        if: ${{ !cancelled() }}
+        run: |
+          for p in try-t4-nolabel try-t4-label; do
+            echo "--- $p"
+            gh api "users/$OWNER/packages/container/$p" --jq '{name, visibility, repository: .repository.full_name}' || true
+          done
+
+  pull-without-login:
+    needs: with-permission
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      OWNER: ${{ github.repository_owner }}
+    steps:
+      - run: |
+          for p in try-t4-nolabel try-t4-label; do
+            echo "--- docker pull ghcr.io/${OWNER,,}/$p:1 (nobody logged in)"
+            docker pull "ghcr.io/${OWNER,,}/$p:1" || echo "exit code $?"
+          done
