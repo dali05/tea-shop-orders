@@ -13,7 +13,7 @@ while true; do
   case "$state" in
     "completed success") exit 0 ;;
     completed*) echo "::error::The deployment is red (${state#completed }): $address"; exit 1 ;;
-    queued*) [ "$seconds" -lt 60 ] || echo "Still in the queue after 60 s: is the runner off?" ;;
+    queued*) if [ "$seconds" -ge 60 ] && [ -z "${said:-}" ]; then said=yes; echo "Still in the queue after 60 s: is the runner off?"; fi ;;
   esac
   [ "$seconds" -lt 300 ] || { echo "::error::No answer after 5 minutes: $address"; exit 1; }
   sleep 5
