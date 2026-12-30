@@ -11,7 +11,7 @@ Java 21, Spring Boot, PostgreSQL.
 
 | Address | What |
 |---|---|
-| `/quote?quantity=3&unit=999` | what the customer pays, in cents: total, delivery, toPay |
+| `/quote?quantity=3&unit=999` | what the customer pays, in cents: total, delivery, toPay (2997, 0, 2997) |
 | `/version` | the commit of the image that answers |
 | `/orders` | the orders in the database |
 
