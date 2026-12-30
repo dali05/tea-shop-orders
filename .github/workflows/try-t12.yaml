@@ -1,0 +1,37 @@
+name: try-t12-mask
+# A test of the course (invented tea shop). The three values are INVENTED and open no door.
+on:
+  push:
+    branches: ['try/t12-mask']
+
+permissions:
+  contents: read
+
+jobs:
+  mask:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Three invented values become masked values
+        run: |
+          echo "::add-mask::Invent08"
+          echo "::add-mask::Invented9"
+          echo "::add-mask::Invented10"
+      - name: Print them in other forms
+        env:
+          S8: Invent08
+          S9: Invented9
+          S10: Invented10
+        run: |
+          for n in 8 9 10; do
+            v="S$n"; x="${!v}"
+            echo "=== length ${#x}"
+            echo "A plain:                 $x"
+            echo "B echo | base64:         $(echo "$x" | base64)"
+            echo "C echo -n | base64:      $(echo -n "$x" | base64)"
+            echo "D password= | base64:    $(echo "password=$x" | base64)"
+            echo "E one space each letter: $(echo "$x" | sed 's/./& /g')"
+            echo "F reversed:              $(echo "$x" | rev)"
+            echo "G in a JSON:             {\"password\":\"$x\"}"
+            echo "H hex:                   $(echo -n "$x" | od -An -tx1 | tr -d ' \n')"
+          done
