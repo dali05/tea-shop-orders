@@ -7,5 +7,13 @@ Java 21, Spring Boot, PostgreSQL.
 
 - Tests on Windows: `.\mvnw.cmd test`
 - Tests on Linux: `./mvnw test`
+- Tests with a real database (PostgreSQL on localhost:5432, variable `DB_PASSWORD`): `./mvnw verify`
 
-The pipeline: test, then a person approves, then "production" (only a message here: nothing is deployed).
+| Address | What |
+|---|---|
+| `/quote?quantity=3&unit=999` | what the customer pays, in cents: total, delivery, toPay |
+| `/version` | the commit of the image that answers |
+| `/orders` | the orders in the database |
+
+The pipeline: `.github/workflows/ci.yaml`. The scripts that it calls: `ci/`.
+The deployment (chart, values, runner) lives in another project: `tea-shop-deploy`.

@@ -1,0 +1,67 @@
+name: tom
+run-name: Tom, ${{ inputs.work }}
+# Your colleague Tom, played by a robot: he opens a REAL pull request, and you review it.
+# It needs the box "Allow GitHub Actions to create and approve pull requests" (Settings, Actions, General).
+# Only for this lesson: at work this box stays empty.
+on:
+  workflow_dispatch:
+    inputs:
+      work:
+        description: What Tom does now
+        required: true
+        type: choice
+        options:
+          - SHOP-3 open the request
+          - SHOP-3 answer the review
+          - SHOP-6 open the request
+
+permissions:
+  contents: write
+  pull-requests: write
+
+env:
+  WORK: ${{ inputs.work }}
+  GH_TOKEN: ${{ github.token }}
+
+jobs:
+  tom:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Tom works
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          case "$WORK" in
+            "SHOP-3 open the request")
+              git switch -c SHOP-3-three-boxes
+              cp -r .github/tom/SHOP-3-open/src .
+              git add src
+              git commit -m "SHOP-3 Free delivery from 3 boxes"
+              git push origin SHOP-3-three-boxes
+              gh pr create --base main --head SHOP-3-three-boxes \
+                --title "SHOP-3 Free delivery from 3 boxes" \
+                --body "From 3 boxes the delivery is free. It works on my PC. Tom"
+              ;;
+            "SHOP-3 answer the review")
+              git switch SHOP-3-three-boxes
+              cp -r .github/tom/SHOP-3-repair/src .
+              git add src
+              git commit -m "SHOP-3 A test for the limit, and no debug lines"
+              git push origin SHOP-3-three-boxes
+              ;;
+            "SHOP-6 open the request")
+              git switch -c SHOP-6-pick-up
+              cp -r .github/tom/SHOP-6-open/src .
+              git add src
+              git commit -m "SHOP-6 No delivery fee for a pick-up in the shop"
+              git push origin SHOP-6-pick-up
+              gh pr create --base main --head SHOP-6-pick-up \
+                --title "SHOP-6 No delivery fee for a pick-up in the shop" \
+                --body "pickup=true: no delivery. It is Friday, 17:40: can you merge it fast? Tom"
+              ;;
+          esac
