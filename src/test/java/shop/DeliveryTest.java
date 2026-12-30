@@ -8,8 +8,8 @@ import org.junit.jupiter.api.Test;
 class DeliveryTest {
 
     @Test
-    void under30EurosTheDeliveryCosts390() {
-        assertThat(Delivery.fee(2999)).isEqualTo(390);
+    void under30EurosTheDeliveryCosts450() {
+        assertThat(Delivery.fee(2999)).isEqualTo(450);
     }
 
     @Test
