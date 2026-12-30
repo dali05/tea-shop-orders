@@ -21,4 +21,9 @@ class DeliveryTest {
     void anEmptyBasketPaysNoDelivery() {
         assertThat(Delivery.fee(0)).isEqualTo(0);
     }
+
+    @Test
+    void farAbove30EurosTheDeliveryIsFree() {
+        assertThat(Delivery.fee(9900)).isEqualTo(0);
+    }
 }
