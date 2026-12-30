@@ -15,7 +15,7 @@ env:
 
 jobs:
   # Fast: the tests that need nothing.
-  test:
+  unit-tests:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
