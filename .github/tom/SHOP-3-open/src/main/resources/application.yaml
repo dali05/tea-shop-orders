@@ -1,0 +1,28 @@
+spring:
+  application:
+    name: orders
+  config:
+    # Read secrets from files, not from environment variables.
+    # The file /run/secrets/DB_PASSWORD gives the value of ${DB_PASSWORD}.
+    import: optional:configtree:/run/secrets/
+  datasource:
+    # Values come from outside. The part after ":" is the default for a PC.
+    url: jdbc:postgresql://${DB_HOST:localhost}:5432/shop
+    username: ${DB_USER:shop}
+    # The password has no default: it is never written here.
+    password: ${DB_PASSWORD}
+  sql:
+    init:
+      # Run schema.sql at each start.
+      mode: always
+  lifecycle:
+    # After a stop signal, give running requests up to 15 seconds.
+    timeout-per-shutdown-phase: 15s
+
+server:
+  shutdown: graceful
+
+# Tom: to see everything while I search
+logging:
+  level:
+    root: DEBUG

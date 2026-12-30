@@ -1,0 +1,30 @@
+name: release
+# A version for humans: the image of the commit gets a second name, v1.1.0. Nothing is built.
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  VERSION: ${{ github.event.release.tag_name }}
+
+jobs:
+  tag-the-image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Same image, second tag
+        run: |
+          [[ "$VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::A version looks like v1.1.0, not like $VERSION"; exit 1; }
+          image="ghcr.io/${GITHUB_REPOSITORY,,}"
+          docker buildx imagetools create -t "$image:$VERSION" "$image:$GITHUB_SHA"
+          echo "The commit:"; docker buildx imagetools inspect "$image:$GITHUB_SHA" | grep Digest
+          echo "The version:"; docker buildx imagetools inspect "$image:$VERSION" | grep Digest
