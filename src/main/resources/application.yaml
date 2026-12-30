@@ -21,3 +21,8 @@ spring:
 
 server:
   shutdown: graceful
+
+# Tom: to see everything while I search
+logging:
+  level:
+    root: DEBUG
