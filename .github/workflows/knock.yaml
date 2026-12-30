@@ -1,0 +1,24 @@
+name: knock
+# Scene 53 of the lesson: the key of STAGING knocks at the door of PRODUCTION. It must be refused, in red.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  DEPLOY: ${{ github.repository_owner }}/tea-shop-deploy
+  DEPLOY_REF: main
+
+jobs:
+  staging-key-asks-production:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Staging: nobody approves. And yet the job asks for production.
+    environment: staging
+    steps:
+      - uses: actions/checkout@v7
+      - run: ci/call-deploy.sh production "$GITHUB_SHA"
+        env:
+          GH_TOKEN: ${{ secrets.DEPLOY_TOKEN }}
