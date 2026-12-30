@@ -26,11 +26,12 @@ jobs:
     timeout-minutes: 5
     env:
       IMAGE: ghcr.io/${{ github.repository_owner }}/try-t4-nolabel:1
+      GH_TOKEN: ${{ github.token }}
     steps:
       - run: |
           printf 'FROM scratch\nCOPY hello.txt /\n' > Dockerfile
           echo "invented tea shop" > hello.txt
-          echo "${{ github.token }}" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
           docker build -q -t "${IMAGE,,}" .
           docker push "${IMAGE,,}"
 
