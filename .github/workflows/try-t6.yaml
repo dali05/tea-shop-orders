@@ -1,0 +1,18 @@
+name: try-t6-production
+# A test of the course (invented tea shop). It can be deleted.
+on:
+  push:
+    branches: ['try/t6-production']
+
+permissions:
+  contents: read
+
+jobs:
+  deploy-production:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: production
+    env:
+      TOKEN: ${{ secrets.DEPLOY_TOKEN }}
+    steps:
+      - run: echo "A branch deploys to production. Length of the secret - ${#TOKEN}"
