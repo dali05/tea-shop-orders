@@ -1,0 +1,45 @@
+name: rollback
+run-name: rollback production to ${{ inputs.commit }}
+# The way back: an OLD commit goes to production again. Same officer, same door, no build.
+on:
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: The commit to put back (40 letters). It must have an image.
+        required: true
+
+permissions:
+  contents: read
+  packages: read
+
+concurrency:
+  group: production
+  cancel-in-progress: false
+
+env:
+  DEPLOY: ${{ github.repository_owner }}/tea-shop-deploy
+  DEPLOY_REF: main
+  COMMIT: ${{ inputs.commit }}
+
+jobs:
+  rollback:
+    # Only from main: the environment says it too.
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: production
+    steps:
+      - uses: actions/checkout@v7
+      - name: Refuse a commit that has no image
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [[ "$COMMIT" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::The commit must be 40 letters, 0-9 and a-f."; exit 1; }
+          image="ghcr.io/${GITHUB_REPOSITORY,,}:$COMMIT"
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker manifest inspect "$image" > /dev/null || { echo "::error::No image for this commit: $image"; exit 1; }
+          echo "The image exists: $image"
+      - name: Ask the deployment project
+        env:
+          GH_TOKEN: ${{ secrets.DEPLOY_TOKEN }}
+        run: ci/call-deploy.sh production "$COMMIT"

@@ -1,0 +1,45 @@
+name: try-t2-bridge
+# A test of the course (invented tea shop): the app project asks the deployment project to deploy.
+on:
+  push:
+    branches: ['try/t2-bridge']
+
+permissions:
+  contents: read
+
+env:
+  DEPLOY: ${{ github.repository_owner }}/tea-shop-deploy
+  DEPLOY_REF: try/t2-deploy
+
+jobs:
+  deploy-staging:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: staging
+    env:
+      GH_TOKEN: ${{ secrets.DEPLOY_TOKEN }}
+    steps:
+      - uses: actions/checkout@v7
+      - run: ci/call-deploy.sh staging "$GITHUB_SHA"
+
+  deploy-staging-broken:
+    needs: deploy-staging
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: staging
+    env:
+      GH_TOKEN: ${{ secrets.DEPLOY_TOKEN }}
+    steps:
+      - uses: actions/checkout@v7
+      - run: ci/call-deploy.sh staging "$GITHUB_SHA" broken=true
+
+  staging-key-asks-production:
+    needs: deploy-staging
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: staging
+    env:
+      GH_TOKEN: ${{ secrets.DEPLOY_TOKEN }}
+    steps:
+      - uses: actions/checkout@v7
+      - run: ci/call-deploy.sh production "$GITHUB_SHA"
