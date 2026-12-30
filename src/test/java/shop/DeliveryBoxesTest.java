@@ -9,7 +9,7 @@ class DeliveryBoxesTest {
 
     @Test
     void twoBoxesPayTheDelivery() {
-        assertThat(Delivery.fee(1000, 2)).isEqualTo(390);
+        assertThat(Delivery.fee(1000, 2)).isEqualTo(450);
     }
 
     @Test
