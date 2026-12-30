@@ -13,7 +13,7 @@ public class QuoteController {
     @GetMapping("/quote")
     Quote quote(@RequestParam int quantity, @RequestParam int unit) {
         int total = Price.total(quantity, unit);
-        int delivery = Delivery.fee(total);
+        int delivery = Delivery.fee(total, quantity);
         return new Quote(total, delivery, total + delivery);
     }
 }

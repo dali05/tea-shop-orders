@@ -13,4 +13,12 @@ public class Delivery {
         }
         return FEE;
     }
+
+    /** SHOP-3. From 3 boxes the delivery is free. */
+    static int fee(int totalCents, int quantity) {
+        if (quantity >= 3) {
+            return 0;
+        }
+        return fee(totalCents);
+    }
 }
