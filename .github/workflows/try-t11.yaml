@@ -22,7 +22,6 @@ jobs:
           java-version: 21
       - run: ./mvnw -B -ntp package -DskipTests
       - run: |
-          cp target/orders-*.jar target/orders.jar
           docker build -q -t orders:scan .
           docker save -o image.tar orders:scan
           ls -l image.tar
