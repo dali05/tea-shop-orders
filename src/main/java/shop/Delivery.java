@@ -3,7 +3,7 @@ package shop;
 /** SHOP-2. The delivery fee, in cents: 3.90 euros, free from 30 euros. */
 public class Delivery {
 
-    static final int FEE = 390;
+    static final int FEE = 450;
     static final int FREE_FROM = 3000;
 
     static int fee(int totalCents) {
