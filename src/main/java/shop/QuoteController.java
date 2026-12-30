@@ -10,10 +10,12 @@ public class QuoteController {
 
     record Quote(int total, int delivery, int toPay) {}
 
+    /** SHOP-6. pickup=true: the customer comes to the shop, no delivery. */
     @GetMapping("/quote")
-    Quote quote(@RequestParam int quantity, @RequestParam int unit) {
+    Quote quote(@RequestParam int quantity, @RequestParam int unit,
+            @RequestParam(defaultValue = "true") boolean pickup) {
         int total = Price.total(quantity, unit);
-        int delivery = Delivery.fee(total, quantity);
+        int delivery = pickup ? 0 : Delivery.fee(total, quantity);
         return new Quote(total, delivery, total + delivery);
     }
 }
