@@ -1,0 +1,32 @@
+name: try-t9-cache
+# A test of the course (invented tea shop). It can be deleted.
+on:
+  push:
+    branches: ['try/t9-cache']
+
+permissions:
+  contents: read
+
+jobs:
+  without-cache:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: ./mvnw -B -ntp test
+
+  with-cache:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+      - run: ./mvnw -B -ntp test
