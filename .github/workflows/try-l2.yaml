@@ -1,0 +1,30 @@
+name: try-l2-image-no-jar
+# A test of the course (invented tea shop), scene 19: the job image without the jar. It must be red.
+on:
+  push:
+    branches: ['try/l2-image-no-jar']
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+      - run: ./mvnw -B -ntp package
+      - run: ls -l target/orders.jar
+
+  image:
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build -t "orders:$GITHUB_SHA" .
