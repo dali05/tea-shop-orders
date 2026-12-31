@@ -13,4 +13,9 @@ public class Delivery {
         }
         return FEE;
     }
+
+    /** Try. An express delivery costs 9.90 euros. */
+    static int express() {
+        return 99;
+    }
 }
