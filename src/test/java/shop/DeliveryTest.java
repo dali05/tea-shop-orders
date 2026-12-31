@@ -27,3 +27,5 @@ class DeliveryTest {
         assertThat(Delivery.fee(9900)).isEqualTo(0);
     }
 }
+
+// SHOP-2: the limit is 30.00 euros
