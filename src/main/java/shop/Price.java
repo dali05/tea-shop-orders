@@ -8,7 +8,7 @@ public class Price {
     static int total(int quantity, int unitCents) {
         int total = quantity * unitCents;
         if (quantity >= MANY) {
-            return Rounding.percent(total, 90);
+            return Rounding.percent(total, 80);
         }
         return total;
     }
