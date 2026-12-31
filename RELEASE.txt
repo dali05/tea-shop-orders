@@ -8,3 +8,5 @@ RELEASE LIST, every Friday (Lea or Tom, by hand)
 7. stop the old version, start the new one
 8. open the page /orders and look
 9. write to the team: "it is done"
+
+# SHOP-5 secret test: never merged
